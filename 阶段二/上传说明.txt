@@ -1,0 +1,46 @@
+要上传到 GitHub 的内容 —— 阶段二（第八组）
+目标仓库：https://github.com/crayon3333/ml-supermarket-regression-exp
+
+【本文件夹和仓库的对应关系】
+  stage2\      → 把整个 stage2 文件夹拖进仓库根目录，形成 仓库/stage2/...
+  .gitignore   → 放在仓库根目录（点号开头的隐藏文件，资源管理器要勾"显示隐藏的项目"）
+
+【方式一：网页上传，不用装 git，最快】
+  1. 打开仓库页面 → Add file → Upload files
+  2. 把本文件夹里的 stage2 文件夹整个拖进虚线框（会自动识别成 stage2/... 的结构）
+  3. 下方提交信息填：add stage2: 超参调优 + 场景B/D 实验代码与指标 → Commit changes
+  4. 回到仓库根目录 → Add file → Create new file → 文件名填  .gitignore
+     把本文件夹 .gitignore 里的内容粘进去 → Commit changes
+     （网页对隐藏文件不友好，用"新建文件"最稳）
+
+【方式二：命令行，装了 git 之后】
+  git clone https://github.com/crayon3333/ml-supermarket-regression-exp.git
+  → 把 stage2 和 .gitignore 拷进克隆出来的目录
+  → git add . && git commit -m "add stage2" && git push
+
+【故意没放的几样，以及原因】
+  cache\sales.csv          4.4 MB，由 common.py 首次运行时从原始 xlsx 自动重建
+  optuna_history.npy       画收敛曲线的原始数据，重跑 tune 会重新生成
+  metrics_part1~3.json     分段中间快照，metrics.json 已是合并后的完整结果
+  报告 docx                已写进 .gitignore，代码仓库不含成稿
+
+【代码改过两处路径，别忽略】
+  common.py 里 RAW / CACHE、fill_stage2_report.py 里模板与输出路径，
+  已从"写死的工程目录"改成"环境变量优先、相对路径兜底"。
+  原来的 CACHE 指向 C:\Users\Administrator\Doubao\chats\...\stage2\cache\，
+  那个目录已被清空，不改的话别人 clone 下来第一次运行就会报错。
+  已实测：5 个脚本全部编译通过；能读到 49,994 行 × 9 列原始表；
+  build_features 输出 19 维特征，与阶段一口径一致。
+
+【运行顺序（复现报告里的数字）】
+  python -u run_stage2.py tune     # 150 次 Optuna，5 折 CV，约 5 分钟
+  python -u run_stage2.py scenB
+  python -u run_stage2.py scenD
+  python -u run_stage2.py robust
+  python -u make_figs2.py
+  python -u fill_stage2_report.py  # 需先设 STAGE2_TPL 指向课程报告模板
+  原始数据默认读桌面上的 xlsx，换机器时设 SALES_XLSX 环境变量即可。
+
+【仓库结构建议（顺手可改）】
+  现在仓库里是 stage1\stage1\ 的嵌套，根目录还单独放着一个 fill_report.py。
+  更清楚的做法：stage1\{run_stage1.py, fill_report.py} 与 stage2\{...} 并列。
